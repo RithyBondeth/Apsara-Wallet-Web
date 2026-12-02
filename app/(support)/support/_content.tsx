@@ -24,7 +24,8 @@ import { ROUTES, SITE } from "@/utils/constants/site.constant";
 // `key` prefixes the i18n lookups: `faq${Key}Title` and `faq${Key}Body`.
 const FAQS = [
   { key: "Reset", icon: LucideKeyRound },
-  { key: "Pin", icon: LucideSmartphone },
+  { key: "Pin", icon: LucideKeyRound },
+  { key: "DevicePin", icon: LucideSmartphone },
   { key: "Currency", icon: LucideRefreshCcwDot },
   { key: "Offline", icon: LucideWifiOff },
   { key: "Export", icon: LucideDownload },

@@ -179,23 +179,19 @@ explain *why*, not what the next line obviously does.
 
 ### Landing Mockups
 
-The phone, the bento illustrations and the security lock screen
-(`landing-phone-mockup`, `landing-feature-art`, `landing-security`) are pictures
-of real app screens, and the owner expects them to match the app exactly. Each
-names the Flutter widget it copies; build from that widget's code (and a
-simulator screenshot where possible), not from memory.
+The phone in the hero and download section uses English and Khmer captures of
+the Flutter dashboard on an iPhone 17 Pro simulator, with a sample ledger.
+Refresh `public/app/dashboard-en.webp` and `public/app/dashboard-km.webp` when
+the dashboard changes. The bento and security illustrations each name the
+Flutter widget they depict.
 
 - Labels live in the `mockup` namespace and come from the mobile app's
   `lib/l10n/app_{en,km}.arb` by key — when the app renames a label, update the
   matching `mockup` key. Only composed date/time strings and the two sample wallet
   names are the site's own
-- The dashboard greeting shows the developer's given name, `DEVELOPER.givenName`
-  ("Bondeth" — the name is written family name first), as the owner asked
-- Amounts use the app's money format, `KHR 25,000` — never `៛`. Figures are
-  illustrative but agree across every picture (the month's expense is KHR 968,300
-  wherever it appears)
-- The phone is drawn at the app's native 402×874pt and scaled as a whole; size it
-  with `[--phone-scale:<n>]` rather than resizing its insides
+- Use the app's money format in illustrations (for example, `KHR 25,000`).
+- The phone frame fits the dashboard's 402×874 pt screen. Size it with
+  `[--phone-scale:<n>]` to scale the frame and capture together.
 - `public/app/` holds copies of the app's own artwork (`dashboard-bg.webp`,
   `wallet-bg.webp`) from `apsara-wallet-mobile/assets/backgrounds/`
 - Wrap each picture in `brand-app-ui`, which sets Khmer on the app's tighter
