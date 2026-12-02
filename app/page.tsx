@@ -13,12 +13,12 @@ const COPY = {
   en: {
     title: `${SITE.name} — Personal finance that speaks Khmer`,
     description:
-      "Track spending across multiple wallets in riel and dollars, scan receipts on your device, set budgets that hold and see where your money goes. Built in Cambodia.",
+      "Track spending in riel and dollars offline without an account. Scan receipts on your phone and set budgets. Built in Cambodia.",
   },
   km: {
     title: `${SITE.name} — ការគ្រប់គ្រងហិរញ្ញវត្ថុផ្ទាល់ខ្លួន ជាភាសាខ្មែរ`,
     description:
-      "តាមដានការចំណាយក្នុងកាបូបច្រើន ទាំងរៀល និងដុល្លារ ស្កេនវិក្កយបត្រនៅលើឧបករណ៍របស់អ្នក កំណត់ថវិកា និងមើលឃើញថាលុយរបស់អ្នកទៅណា។ បង្កើតឡើងនៅកម្ពុជា។",
+      "តាមដានការចំណាយជាប្រាក់រៀល និងដុល្លារដោយគ្មានអ៊ីនធឺណិត និងមិនចាំបាច់បង្កើតគណនី។ ស្កេនវិក្កយបត្រលើទូរស័ព្ទ និងកំណត់ថវិកា។ បង្កើតឡើងនៅកម្ពុជា។",
   },
 } as const;
 

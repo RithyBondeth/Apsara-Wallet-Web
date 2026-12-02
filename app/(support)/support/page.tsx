@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: language === "km" ? "ជំនួយ" : "Support",
     description:
       language === "km"
-        ? "ជំនួយសម្រាប់ Apsara Wallet — កំណត់លេខសម្ងាត់ឡើងវិញ ការប្ដូររូបិយវត្ថុ ការប្រើដោយគ្មានអ៊ីនធឺណិត ការនាំចេញទិន្នន័យ និងការលុបគណនី។"
-        : "Help with Apsara Wallet — password resets, currency conversion, offline use, exporting your data and deleting your account.",
+        ? "ជំនួយសម្រាប់ Apsara Wallet អំពីការដោះសោកម្មវិធី ការប្រើដោយគ្មានអ៊ីនធឺណិត ច្បាប់បម្រុងដែលបានអ៊ិនគ្រីប និងការលុបទិន្នន័យរបស់អ្នក។"
+        : "Help with Apsara Wallet PIN recovery, offline use, encrypted backups and deleting your data.",
     alternates: { canonical: "/support" },
   };
 }

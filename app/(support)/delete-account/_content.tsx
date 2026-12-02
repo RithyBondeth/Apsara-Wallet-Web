@@ -45,6 +45,7 @@ export function DeleteAccountContent() {
       tocHeading={tCommon("contents")}
       toc={[
         { id: "in-app", label: t("inAppHeading") },
+        { id: "device-data", label: t("deviceHeading") },
         { id: "by-email", label: t("webHeading") },
         { id: "what-is-deleted", label: t("dataHeading") },
         { id: "what-we-keep", label: t("retainedHeading") },
@@ -71,14 +72,34 @@ export function DeleteAccountContent() {
         </StaticNote>
       </StaticSection>
 
+      {/* Device Data Deletion Section */}
+      <StaticSection
+        id="device-data"
+        number="02"
+        icon={<LucideSmartphone className="size-5" strokeWidth={1.75} />}
+        title={t("deviceHeading")}
+      >
+        <ol className="flex flex-col gap-4">
+          <StaticStep number="1">{t("deviceStepOne")}</StaticStep>
+          <StaticStep number="2">{t("deviceStepTwo")}</StaticStep>
+        </ol>
+        <StaticNote
+          tone="warning"
+          icon={<LucideTriangleAlert className="size-4" />}
+        >
+          {t("deviceNote")}
+        </StaticNote>
+      </StaticSection>
+
       {/* Email Request Section */}
       <StaticSection
         id="by-email"
-        number="02"
+        number="03"
         icon={<LucideMail className="size-5" strokeWidth={1.75} />}
         title={t("webHeading")}
       >
         <p>{t("webBody")}</p>
+        <p>{t("webNoEmail")}</p>
         <Link
           href={mailtoHref}
           className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-emerald-glow"
@@ -91,7 +112,7 @@ export function DeleteAccountContent() {
       {/* Deleted Data Section */}
       <StaticSection
         id="what-is-deleted"
-        number="03"
+        number="04"
         icon={<LucideTrash2 className="size-5" strokeWidth={1.75} />}
         title={t("dataHeading")}
       >
@@ -109,7 +130,7 @@ export function DeleteAccountContent() {
       {/* Retained Data Section */}
       <StaticSection
         id="what-we-keep"
-        number="04"
+        number="05"
         icon={<LucideShieldAlert className="size-5" strokeWidth={1.75} />}
         title={t("retainedHeading")}
       >

@@ -1,10 +1,12 @@
 "use client";
 
-import { LucideArrowRight, LucideBike, LucideScanLine } from "lucide-react";
+import { LucideArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 import LandingPhoneMockup from "@/components/landing/landing-phone-mockup";
+import { PREVIEW_TABS } from "@/components/landing/landing-phone-mockup/props";
 import { Button } from "@/components/ui/button";
 import BrandWaves from "@/components/utils/brand-waves";
 import { TypographyH1 } from "@/components/utils/typography/typography-h1";
@@ -17,28 +19,89 @@ const HERO_STATS = [
   { labelKey: "statOfflineLabel", valueKey: "statOfflineValue" },
 ] as const;
 
-// Illustrative figures for the floating chips, in step with the Budget and
-// Savings pictures in the feature grid.
-const BUDGET_PERCENT = 93;
-const SAVINGS_PERCENT = 68;
-
 export default function LandingHero() {
   /* ---------------------------------- Utils --------------------------------- */
   const t = useTranslations("hero");
-  const tMockup = useTranslations("mockup");
+  const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const stage = stageRef.current;
+    const deck = deckRef.current;
+    if (!track || !stage || !deck) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const phones = Array.from(deck.querySelectorAll<HTMLElement>("[data-phone-layer]"));
+    let frame = 0;
+    let target = 0;
+    let position: number | undefined;
+    let previousTime = 0;
+    let needsMeasure = true;
+    const paint = (time: number) => {
+      frame = 0;
+      if (needsMeasure) {
+        needsMeasure = false;
+        const trackRect = track.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+        const distance = trackRect.height - stageRect.height;
+        const progress = distance > 0 ? (stageRect.top - trackRect.top) / distance : 0;
+        // Leave a pause on Home and Profile at the ends of the pinned section.
+        target = reducedMotion.matches ? 0 : Math.max(
+          0,
+          Math.min(PREVIEW_TABS.length - 1, progress * PREVIEW_TABS.length - 0.5),
+        );
+      }
+      const elapsed = previousTime ? Math.min(time - previousTime, 32) : 16;
+      previousTime = time;
+      position ??= target;
+      position += (target - position) * (1 - Math.exp(-elapsed / 55));
+      if (Math.abs(target - position) < 0.002 || reducedMotion.matches) {
+        position = target;
+      }
+      const step = Math.floor(position);
+      const fraction = position - step;
+      const easedPosition = step + fraction * fraction * (3 - 2 * fraction);
+      for (const [index, phone] of phones.entries()) {
+        const offset = Math.max(-1, Math.min(1, index - easedPosition));
+        const distance = Math.abs(offset);
+        phone.style.opacity = String(Math.min(1, (1 - distance) * 2.4));
+        phone.style.transform = `translate3d(${offset * 43}%, ${distance * 24}px, 0) rotateY(${offset * -16}deg) rotateZ(${offset * 5}deg) scale(${1 - distance * 0.14})`;
+      }
+      if (position !== target) frame = window.requestAnimationFrame(paint);
+      else previousTime = 0;
+    };
+    const scheduleUpdate = () => {
+      needsMeasure = true;
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    };
+    const observer = new ResizeObserver(scheduleUpdate);
+    observer.observe(track);
+    observer.observe(stage);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    reducedMotion.addEventListener("change", scheduleUpdate);
+    scheduleUpdate();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      reducedMotion.removeEventListener("change", scheduleUpdate);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   /* -------------------------------- Render UI ------------------------------- */
   return (
-    <section className="relative overflow-hidden pt-[72px]">
+    <section className="relative overflow-clip pt-[72px]">
       {/* Background Section */}
       <div className="brand-aurora pointer-events-none absolute inset-0" />
       <BrandWaves className="absolute inset-x-0 bottom-0 h-[26rem] w-full" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 pb-20 pt-12 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-14 lg:pb-28 lg:pt-16">
+      <div className="relative mx-auto grid max-w-7xl items-start gap-14 px-6 pb-20 pt-12 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-14 lg:pb-28 lg:pt-16">
         {/* Hero Content Section */}
         {/* The copy is deliberately not animated in: the heading is the page's
             largest paint, and fading it would only delay it. */}
-        <div className="flex flex-col items-start">
+        <div className="flex flex-col items-start motion-safe:lg:sticky motion-safe:lg:top-24">
           {/* Badge Section */}
           <span className="inline-flex items-center gap-2.5 rounded-full border border-primary/15 bg-card/70 py-1.5 pl-2 pr-4 text-xs font-semibold text-primary shadow-sm backdrop-blur">
             <span className="size-2 rounded-full bg-gold-core" />
@@ -113,99 +176,36 @@ export default function LandingHero() {
           </dl>
         </div>
 
-        {/* Showcase Stage Section */}
-        {/* The whole stage rises in as one group. Fading the phone on its own
-            let the solid disc show through the half-transparent screen. */}
-        <div aria-hidden className="relative mx-auto flex w-full max-w-[540px] animate-hero-rise justify-center py-6">
-          {/* Emerald disc, echoing the coin in the logo */}
-          <div className="absolute left-1/2 top-1/2 size-[330px] -translate-x-1/2 -translate-y-1/2 sm:size-[460px]">
-            <div className="brand-glow-gold absolute -inset-16" />
-            <div className="brand-emerald-surface relative size-full overflow-hidden rounded-full shadow-2xl shadow-emerald-deep/30">
-              <div className="absolute inset-8 rounded-full border border-white/10" />
-              <div className="absolute inset-20 rounded-full border border-white/10" />
+        <div ref={trackRef} aria-hidden className="relative mx-auto w-full max-w-[540px]">
+          <div ref={stageRef} className="relative flex justify-center py-3 motion-safe:sticky motion-safe:top-[max(4.75rem,calc((100svh-640px)/2))]">
+            {/* Emerald disc, echoing the coin in the logo */}
+            <div className="absolute left-1/2 top-1/2 size-[330px] -translate-x-1/2 -translate-y-1/2 sm:size-[460px]">
+              <div className="brand-glow-gold absolute -inset-16" />
+              <div className="brand-emerald-surface relative size-full overflow-hidden rounded-full shadow-2xl shadow-emerald-deep/30">
+                <div className="absolute inset-8 rounded-full border border-white/10" />
+                <div className="absolute inset-20 rounded-full border border-white/10" />
+              </div>
             </div>
-          </div>
 
-          {/* Device Mockup Section */}
-          <div className="relative z-10">
-            <LandingPhoneMockup className="[--phone-scale:0.634] sm:[--phone-scale:0.68]" />
-          </div>
-
-          {/* Chips settle in once the stage is up, then stay still. */}
-
-          {/* Chip: receipt scanned — over the status bar, the one part of the
-              screen it can cover without hiding the dashboard */}
-          <div className="absolute left-0 top-1 z-20 animate-chip-in [animation-delay:450ms] sm:-left-8 sm:top-5">
-            <div className="brand-glass flex items-center gap-3 rounded-2xl p-2.5 pr-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-gold-core text-emerald-deep">
-                <LucideScanLine className="size-4" strokeWidth={2} />
-              </span>
-              <span>
-                <span className="block text-xs font-semibold text-foreground">
-                  {tMockup("expenseSaved")}
-                </span>
-                <span className="block text-[11px] tabular-nums text-muted-foreground">
-                  Psar Thmei · KHR 42,000
-                </span>
-              </span>
-            </div>
-          </div>
-
-          {/* Chip: budget alert */}
-          <div className="absolute bottom-0 right-0 z-20 animate-chip-in [animation-delay:550ms] sm:-right-2 sm:bottom-auto sm:top-[46%]">
-            <div className="brand-glass flex items-center gap-3 rounded-2xl p-2.5 pr-4">
-              <span className="relative grid size-10 place-items-center">
-                <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
-                  <circle cx="18" cy="18" r="15" fill="none" strokeWidth="4" className="stroke-muted" />
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="15"
-                    fill="none"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    pathLength={100}
-                    strokeDasharray={`${BUDGET_PERCENT} 100`}
-                    className="stroke-primary"
+            {/* Device Mockup Section */}
+            <div ref={deckRef} className="relative z-10 grid [perspective:900px]">
+              {PREVIEW_TABS.map((tab) => (
+                <div
+                  key={tab}
+                  data-phone-layer
+                  className="col-start-1 row-start-1 first:opacity-100 [&:not(:first-child)]:opacity-0 [&:not(:first-child)]:motion-reduce:hidden"
+                >
+                  <LandingPhoneMockup
+                    priority={tab === "home"}
+                    tab={tab}
+                    className="[--phone-scale:0.634] sm:[--phone-scale:0.68] [@media(max-height:710px)]:[--phone-scale:0.52] [@media(max-height:580px)]:[--phone-scale:0.42]"
                   />
-                </svg>
-                <span className="text-[10px] font-bold tabular-nums text-emerald-deep">
-                  {BUDGET_PERCENT}%
-                </span>
-              </span>
-              <span>
-                <span className="block text-xs font-semibold text-foreground">
-                  {tMockup("budgetAlert")}
-                </span>
-                <span className="block text-[11px] text-muted-foreground">
-                  {tMockup("foodDining")}
-                </span>
-              </span>
+                </div>
+              ))}
             </div>
           </div>
-
-          {/* Chip: savings goal */}
-          <div className="absolute bottom-24 z-20 hidden animate-chip-in [animation-delay:650ms] sm:-left-6 sm:block">
-            <div className="brand-glass flex w-44 items-center gap-3 rounded-2xl p-2.5 pr-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-                <LucideBike className="size-4" strokeWidth={2} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between text-xs font-semibold text-foreground">
-                  {tMockup("savingsGoal")}
-                  <span className="text-[11px] tabular-nums text-primary">
-                    {SAVINGS_PERCENT}%
-                  </span>
-                </span>
-                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted">
-                  <span
-                    className="block h-full rounded-full bg-gradient-to-r from-gold-core to-gold-light"
-                    style={{ width: `${SAVINGS_PERCENT}%` }}
-                  />
-                </span>
-              </span>
-            </div>
-          </div>
+          {/* Reserve the scroll distance for the four tab states in the pinned preview. */}
+          <div className="hidden motion-safe:block motion-safe:h-[clamp(36rem,115svh,56rem)]" />
         </div>
       </div>
     </section>
