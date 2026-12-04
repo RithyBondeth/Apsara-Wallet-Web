@@ -9,11 +9,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const language = resolveLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value);
 
   return {
-    title: language === "km" ? "លុបគណនី" : "Delete your account",
+    title:
+      language === "km"
+        ? "លុបគណនី ឬទិន្នន័យលើឧបករណ៍"
+        : "Delete your account or device data",
     description:
       language === "km"
-        ? "របៀបលុបគណនី Apsara Wallet របស់អ្នក និងទិន្នន័យរបស់វា — ពីក្នុងកម្មវិធី ឬតាមការស្នើសុំជាអ៊ីមែល។"
-        : "How to delete your Apsara Wallet account and its data — from inside the app, or by email request.",
+        ? "របៀបលុបគណនីក្លោដ Apsara Wallet ឬលុបទិន្នន័យលើឧបករណ៍ រួមទាំងវិធីបម្រុងទុកមុនពេលលុប។"
+        : "How to delete your Apsara Wallet cloud account or device-only data, including how to save a backup first.",
     alternates: { canonical: "/delete-account" },
   };
 }

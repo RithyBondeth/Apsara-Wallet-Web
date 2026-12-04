@@ -1,15 +1,15 @@
 "use client";
 
 import { LucideFileText } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   StaticBullet,
   StaticPageShell,
   StaticSection,
 } from "@/components/static-content/static-page";
-import { useLanguageStore } from "@/stores/languages/language-store";
 import type { ILegalDocumentViewProps } from "@/components/static-content/legal-document/props";
+import { resolveLanguage } from "@/utils/types/app/language.type";
 
 /**
  * Renders a bilingual legal document. Privacy and Terms share this view — only
@@ -22,12 +22,7 @@ export default function LegalDocumentView({
 }: ILegalDocumentViewProps) {
   /* ---------------------------------- Utils --------------------------------- */
   const tCommon = useTranslations("common");
-
-  /* ------------------------------- Store State ------------------------------ */
-  const language = useLanguageStore((state) => state.language);
-
-  /* ---------------------------------- Utils --------------------------------- */
-  const active = document[language];
+  const active = document[resolveLanguage(useLocale())];
 
   /* -------------------------------- Render UI ------------------------------- */
   return (
